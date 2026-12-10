@@ -1,0 +1,14 @@
+[build-system]
+requires = ["setuptools>=68.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "reconpilot"
+version = "1.0.0"
+description = "Zero-dependency exact integer-cent multi-sheet CSV/billing reconciliation and anomaly audit engine."
+requires-python = ">=3.9"
+dependencies = []
+
+[tool.pytest.ini_options]
+pythonpath = ["."]
+addopts = "-q"

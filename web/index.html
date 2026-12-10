@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ReconPilot | 多表财务/电商结算自动对账与异常审计工作台</title>
+  <meta name="description" content="零安装、100% 浏览器本地运行的精确整数分币多表对账与异常审计工具：自动识别漏单、超额手续费、分币尾差、重复入账、跨日/跨月截点与 CSV 公式注入。" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230f4c81'/%3E%3Cpath d='M8 10h16v3H8zm0 5h10v3H8zm0 5h7v3H8zm12-2l2.5 2.5L26 16' stroke='%23fff' stroke-width='2' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E" />
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">RP</div>
+        <div>
+          <div class="brand-title">ReconPilot Audit Studio</div>
+          <div class="brand-sub" data-i18n="brandSub">多表精确分币对账与异常审计引擎</div>
+        </div>
+      </div>
+      <div class="topbar-actions">
+        <span class="pill-badge" data-i18n="privacyBadge">100% 本地浏览器运行 · 零数据上传</span>
+        <button id="btn-lang" class="btn" type="button">English</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="hero">
+      <h1 data-i18n="heroTitle">订单表 vs 支付结算表 vs 退款物流表：秒级精准核对每一分钱</h1>
+      <p data-i18n="heroDesc">
+        采用纯整数分币（BigInt）计算杜绝浮点误差。点击下方 3 套真实业务场景立即试算，或直接拖入您的脱敏 CSV 文件，在本地自动捕获漏单、多扣手续费、分币尾差、重复结算、跨月时区截点与公式注入，并一键导出脱敏差异表。
+      </p>
+    </section>
+
+    <div id="error-banner" class="error-banner" role="alert"></div>
+
+    <section class="card" aria-label="Presets and CSV Upload">
+      <div class="section-head">
+        <h2 data-i18n="presetHeading">1. 选择真实业务场景或拖入本地 CSV</h2>
+        <span class="dropzone-meta" data-i18n="headerHint">支持中英文表头与 UTF-8 BOM</span>
+      </div>
+
+      <div class="preset-grid" id="preset-grid">
+        <button type="button" class="btn btn-preset active" data-preset="cross_border">
+          <span class="preset-title" data-preset-title="cross_border">跨境电商平台结算对账（USD）</span>
+          <span class="preset-desc" data-preset-desc="cross_border">订单 vs 支付通道 vs 退款物流，捕获 3.9% 误扣费率、3 分钱尾差、重复入账、跨月截点与公式注入</span>
+        </button>
+        <button type="button" class="btn btn-preset" data-preset="domestic_pos">
+          <span class="preset-title" data-preset-title="domestic_pos">国内电商/门店日报与支付宝微信对账（¥）</span>
+          <span class="preset-desc" data-preset-desc="domestic_pos">0.6% 签约费率核对、微信重复回调入账、午夜 23:55 跨日截点、手机号与身份证脱敏</span>
+        </button>
+        <button type="button" class="btn btn-preset" data-preset="enterprise_invoice">
+          <span class="preset-title" data-preset-title="enterprise_invoice">企业月度发票与银行回单勾稽核对（¥ 对公）</span>
+          <span class="preset-desc" data-preset-desc="enterprise_invoice">对公发票未回款预警、出纳重复打款拦截、跨行超额手续费、税额 3 分尾差与银行卡号脱敏</span>
+        </button>
+      </div>
+
+      <div class="drop-grid">
+        <div class="dropzone" data-slot="orders">
+          <div class="dropzone-head">
+            <span class="dropzone-label" data-i18n="slotOrders">① 订单 / 发票主表 (CSV)</span>
+            <span class="dropzone-meta" id="meta-orders">0 rows</span>
+          </div>
+          <div class="file-input-row">
+            <input id="file-orders" type="file" accept=".csv,text/csv" aria-label="Upload Orders CSV" />
+          </div>
+          <textarea id="csv-orders" class="csv-box" spellcheck="false" aria-label="Orders CSV content"></textarea>
+        </div>
+
+        <div class="dropzone" data-slot="settlements">
+          <div class="dropzone-head">
+            <span class="dropzone-label" data-i18n="slotSettlements">② 支付通道 / 银行回单表 (CSV)</span>
+            <span class="dropzone-meta" id="meta-settlements">0 rows</span>
+          </div>
+          <div class="file-input-row">
+            <input id="file-settlements" type="file" accept=".csv,text/csv" aria-label="Upload Settlements CSV" />
+          </div>
+          <textarea id="csv-settlements" class="csv-box" spellcheck="false" aria-label="Settlements CSV content"></textarea>
+        </div>
+
+        <div class="dropzone" data-slot="refunds">
+          <div class="dropzone-head">
+            <span class="dropzone-label" data-i18n="slotRefunds">③ 退款 / 物流扣费表 (可选 CSV)</span>
+            <span class="dropzone-meta" id="meta-refunds">0 rows</span>
+          </div>
+          <div class="file-input-row">
+            <input id="file-refunds" type="file" accept=".csv,text/csv" aria-label="Upload Refunds CSV" />
+          </div>
+          <textarea id="csv-refunds" class="csv-box" spellcheck="false" aria-label="Refunds CSV content"></textarea>
+        </div>
+      </div>
+
+      <div class="controls-bar">
+        <div class="control-group">
+          <label>
+            <span data-i18n="currencyLabel">币种</span>
+            <select id="sel-currency" class="select-input">
+              <option value="USD:$">USD ($)</option>
+              <option value="CNY:¥">CNY (¥)</option>
+              <option value="EUR:€">EUR (€)</option>
+            </select>
+          </label>
+          <label>
+            <span data-i18n="tzLabel">对账时区</span>
+            <select id="sel-tz" class="select-input">
+              <option value="8">UTC+8 (北京时间)</option>
+              <option value="0">UTC+0</option>
+              <option value="-5">UTC-5 (美东)</option>
+            </select>
+          </label>
+        </div>
+        <div class="control-group">
+          <button id="btn-run" type="button" class="btn btn-primary" data-i18n="btnRun">立即执行对账审计</button>
+          <button id="btn-dl-csv" type="button" class="btn" data-i18n="btnDlCsv">下载防注入差异 CSV</button>
+          <button id="btn-dl-md" type="button" class="btn" data-i18n="btnDlMd">导出审计报告 (.md)</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="kpi-grid" aria-label="Audit KPI Summary">
+      <div class="kpi-card">
+        <div class="kpi-label" data-i18n="kpiExpected">预期应收净额</div>
+        <div class="kpi-val" id="kpi-expected">-</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label" data-i18n="kpiSettled">实际结算入账</div>
+        <div class="kpi-val" id="kpi-settled">-</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label" data-i18n="kpiVariance">净差异额</div>
+        <div class="kpi-val" id="kpi-variance">-</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label" data-i18n="kpiClean">完全匹配 / 有效单</div>
+        <div class="kpi-val" id="kpi-clean">-</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label" data-i18n="kpiAnomalies">捕获异常数</div>
+        <div class="kpi-val warn" id="kpi-anomalies">0</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label" data-i18n="kpiSecurity">脱敏 PII / 拦截公式</div>
+        <div class="kpi-val pos" id="kpi-security">0 / 0</div>
+      </div>
+    </section>
+
+    <section class="card" aria-label="Discrepancy Table">
+      <div class="section-head">
+        <h2 data-i18n="tableHeading">2. 异常差异明细台账（点击筛选级别或类型）</h2>
+        <span class="dropzone-meta" id="table-count-meta">0 items</span>
+      </div>
+
+      <div class="filter-row">
+        <div class="chip-group" id="severity-filters">
+          <button type="button" class="chip active" data-sev="ALL" data-i18n="filterAll">全部</button>
+          <button type="button" class="chip" data-sev="CRITICAL">CRITICAL</button>
+          <button type="button" class="chip" data-sev="HIGH">HIGH</button>
+          <button type="button" class="chip" data-sev="MEDIUM">MEDIUM</button>
+          <button type="button" class="chip" data-sev="LOW">LOW</button>
+        </div>
+        <div class="control-group">
+          <select id="sel-category" class="select-input" aria-label="Filter by discrepancy category">
+            <option value="ALL" data-i18n="catAll">全部异常类型</option>
+            <option value="DUPLICATE_SETTLEMENT">DUPLICATE_SETTLEMENT</option>
+            <option value="UNMATCHED_ORDER">UNMATCHED_ORDER</option>
+            <option value="ORPHAN_SETTLEMENT">ORPHAN_SETTLEMENT</option>
+            <option value="FEE_OVERCHARGE">FEE_OVERCHARGE</option>
+            <option value="PENNY_DRIFT">PENNY_DRIFT</option>
+            <option value="CUTOFF_DATE_MISMATCH">CUTOFF_DATE_MISMATCH</option>
+            <option value="FORMULA_INJECTION_SANITIZED">FORMULA_INJECTION_SANITIZED</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="table-wrap">
+        <table class="audit-table">
+          <thead>
+            <tr>
+              <th data-i18n="colId">编号</th>
+              <th data-i18n="colOrder">单号 / 发票号</th>
+              <th data-i18n="colSeverity">严重级</th>
+              <th data-i18n="colCategory">异常类型</th>
+              <th data-i18n="colVariance">资金差异</th>
+              <th data-i18n="colDates">下单 / 结算日</th>
+              <th data-i18n="colDetail">核查说明（已自动脱敏）</th>
+            </tr>
+          </thead>
+          <tbody id="discrepancy-tbody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <footer class="footer">
+      <span data-i18n="footerLeft">ReconPilot v1.0 · 纯整数分币引擎 · 全部计算均在浏览器本地完成</span>
+      <span data-i18n="footerRight">同步提供零依赖 Python CLI 离线源码与单元测试定制交付（24-48h）</span>
+    </footer>
+  </main>
+
+  <script type="module" src="./app.js"></script>
+</body>
+</html>
